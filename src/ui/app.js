@@ -8,6 +8,7 @@ import {
   getWorkshopCost,
 } from '../game/config.js';
 import { tx, pickLang } from '../game/i18n.js';
+import { THEME_MAP } from '../game/themes.js';
 import { SaveManager } from '../game/save.js';
 import { HarmonyAudio } from '../audio/synth.js';
 import { LumaEngine } from '../game/engine.js';
@@ -350,10 +351,18 @@ function renderStages() {
     const block = document.createElement('div');
     block.className = `chapter-block${isPerfect ? ' perfect' : ''}`;
 
+    const chTheme = THEME_MAP[ch.themeId];
+    const dotsHtml = (chTheme?.previewDots || [])
+      .map((c) => `<span class="chapter-dot" style="background:${c}"></span>`)
+      .join('');
+
     const hdr = document.createElement('div');
     hdr.className = 'chapter-header';
     hdr.innerHTML = `
-      <span class="chapter-title">${tx(lang, 'chapterLabel', ch.id, pickLang(lang, ch, 'name'))}</span>
+      <span class="chapter-title-wrap">
+        <span class="chapter-dots">${dotsHtml}</span>
+        <span class="chapter-title">${tx(lang, 'chapterLabel', ch.id, pickLang(lang, ch, 'name'))}</span>
+      </span>
       <span class="chapter-right">
         ${isPerfect ? `<span class="chapter-perfect-seal">${tx(lang, 'chapterPerfect')}</span>` : ''}
         <span class="chapter-stars">${chStars} / ${chMax} ★</span>

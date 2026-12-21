@@ -997,6 +997,22 @@ html, body {
   letter-spacing: 0.3px;
   box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
+.chapter-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.chapter-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.chapter-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
 .chapter-title {
   font-size: 12px;
   font-weight: 800;

@@ -76,7 +76,7 @@ export class SaveManager {
       if (!raw) return defaultSave();
       const p = JSON.parse(raw);
       const d = defaultSave();
-      const validThemes = new Set(['auto', 'obsidian_vivid', 'vivid_daylight', 'solar_flare', 'emerald_arcade']);
+      const validThemes = new Set(['auto', 'obsidian_vivid', 'vivid_daylight', 'solar_flare', 'emerald_arcade', 'celestial_gold']);
       const themeId = validThemes.has(p.themeId) ? p.themeId : 'auto';
       return {
         ...d,

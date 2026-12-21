@@ -2,10 +2,10 @@
 
 export const CHAPTERS = [
   { id: 1, name: '曜石初章', nameEn: 'Obsidian Overture', themeId: 'obsidian_vivid' },
-  { id: 2, name: '晴空釉境', nameEn: 'Vivid Citadel',     themeId: 'vivid_daylight' },
-  { id: 3, name: '炽烈霓虹', nameEn: 'Solar Forge',       themeId: 'solar_flare' },
+  { id: 2, name: '晴空釉境', nameEn: 'Porcelain Citadel', themeId: 'vivid_daylight' },
+  { id: 3, name: '炽烈霓虹', nameEn: 'Crimson Eclipse',   themeId: 'solar_flare' },
   { id: 4, name: '翡翠圣殿', nameEn: 'Emerald Sanctum',   themeId: 'emerald_arcade' },
-  { id: 5, name: '终焉星曜', nameEn: 'Celestial Finale',  themeId: 'obsidian_vivid' },
+  { id: 5, name: '终焉星曜', nameEn: 'Celestial Onyx',    themeId: 'celestial_gold' },
 ];
 
 // Legend for blueprint rows (9 cols):
@@ -277,7 +277,7 @@ export const STAGE_BLUEPRINTS = [
     chapter: 5,
     name: '双星 · 跃迁',
     nameEn: 'Binary Warp',
-    themeId: 'obsidian_vivid',
+    themeId: 'celestial_gold',
     portals: [
       { ax: 0.13, ay: 430, bx: 0.87, by: 112, color: '#38bdf8' },
       { ax: 0.87, ay: 430, bx: 0.13, by: 112, color: '#f472b6' },
@@ -294,7 +294,7 @@ export const STAGE_BLUEPRINTS = [
     chapter: 5,
     name: '钢铁 · 堡垒',
     nameEn: 'Iron Bastion',
-    themeId: 'solar_flare',
+    themeId: 'celestial_gold',
     portals: [{ ax: 0.50, ay: 440, bx: 0.50, by: 96, color: '#fbbf24' }],
     rows: [
       'S76P7P67S',
@@ -309,7 +309,7 @@ export const STAGE_BLUEPRINTS = [
     chapter: 5,
     name: '狂想 · 交响',
     nameEn: 'Grand Symphony',
-    themeId: 'emerald_arcade',
+    themeId: 'celestial_gold',
     portals: [{ ax: 0.14, ay: 425, bx: 0.86, by: 115, color: '#22d3ee' }],
     bumpers: [
       { x: 180, y: 375, r: 21 },
@@ -328,7 +328,7 @@ export const STAGE_BLUEPRINTS = [
     chapter: 5,
     name: '终幕 · 苍穹谐振王',
     nameEn: 'Final Boss · Sovereign',
-    themeId: 'obsidian_vivid',
+    themeId: 'celestial_gold',
     isBoss: true,
     bossSkill: 'sovereign',
     portals: [{ ax: 0.13, ay: 445, bx: 0.87, by: 106, color: '#facc15' }],
@@ -350,7 +350,7 @@ export function generateStageLayout(stageNum) {
   if (stageNum <= STAGE_BLUEPRINTS.length) {
     return STAGE_BLUEPRINTS[stageNum - 1];
   }
-  const themeOrder = ['obsidian_vivid', 'vivid_daylight', 'solar_flare', 'emerald_arcade'];
+  const themeOrder = ['obsidian_vivid', 'vivid_daylight', 'solar_flare', 'emerald_arcade', 'celestial_gold'];
   const themeId = themeOrder[(stageNum - 1) % themeOrder.length];
   const isBoss = stageNum % 4 === 0;
   const rows = [];
