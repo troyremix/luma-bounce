@@ -117,6 +117,22 @@ export class LumaEngine {
     this.beams = [];
     this.floats = [];
     this.pickupBanners = [];
+    this.celebrationPearls = [];
+
+    // Fever Mode (20x No-Drop Rally) & Last-Brick Dramatic Bullet-Time
+    this.feverActive = false;
+    this.dramaScale = 1.0;
+    this.dramaZoom = 1.0;
+    this.dramaFocusX = BOARD_W / 2;
+    this.dramaFocusY = BOARD_H * 0.34;
+    this.dramaTimer = 0;
+    this.dramaPulseCd = 0;
+    this.dramaTarget = null;
+    this.clearFxTimer = 0;
+    this.clearBannerText = '';
+    this.clearPending = null;
+    this.lastBrokenPos = { x: BOARD_W / 2, y: BOARD_H * 0.34 };
+    this.stageStats = { parries: 0, reflected: 0, maxCombo: 0, livesLost: 0, elapsed: 0, feverReached: false, isBoss: false };
 
     this.paddle = {
       x: BOARD_W / 2,
@@ -335,6 +351,10 @@ export class LumaEngine {
   _setupLobbyDemo() {
     this.state = 'lobby';
     this.stage = 1;
+    this._setFever(false, true);
+    this._resetDrama();
+    this.clearFxTimer = 0;
+    this.clearPending = null;
     const layout = generateStageLayout(1);
     this.currentLayout = layout;
     this.applyTheme(layout.themeId);
@@ -353,6 +373,10 @@ export class LumaEngine {
     this.mode = mode;
     this.stage = mode === 'campaign' ? startStage : 1;
     this.run = this._freshRun();
+    this._setFever(false, true);
+    this._resetDrama();
+    this.clearFxTimer = 0;
+    this.clearPending = null;
     this.lives = 3;
     this.resonance = 25;
     this.state = 'playing';
@@ -390,6 +414,37 @@ export class LumaEngine {
     this._loadStage(this.stage);
   }
 
+  _haptic(pattern) {
+    if (!this.save.data.settings.shake) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(pattern); } catch {}
+    }
+  }
+
+  _resetDrama() {
+    this.dramaScale = 1.0;
+    this.dramaZoom = 1.0;
+    this.dramaTimer = 0;
+    this.dramaPulseCd = 0;
+    this.dramaTarget = null;
+  }
+
+  _setFever(active, silent = false) {
+    const next = !!active;
+    if (this.feverActive === next) return;
+    this.feverActive = next;
+    this.audio.setFever(next);
+    if (next && !silent && this.state === 'playing') {
+      this.stageStats.feverReached = true;
+      this.audio.playFeverEnter();
+      this._haptic([14, 24, 22]);
+      this._addShake(0.18, 4.2);
+      this._spawnRipple(this.paddle.x, PADDLE_Y - 12, '#fbbf24', 240, 0.65, 4);
+      this._spawnRipple(BOARD_W / 2, BOARD_H / 2, '#f43f5e', 310, 0.72, 3);
+      this._pushPickupBanner(tx(this.lang, 'feverEnter'), '', '#f59e0b', 'pulse');
+    }
+  }
+
   _clearDynamicFx() {
     this.voidOrbs = [];
     this.counterBolts = [];
@@ -402,6 +457,7 @@ export class LumaEngine {
     this.beams = [];
     this.floats = [];
     this.pickupBanners = [];
+    this.celebrationPearls = [];
   }
 
   _loadStage(stageNum) {
@@ -409,6 +465,16 @@ export class LumaEngine {
     this.currentLayout = layout;
     this.applyTheme(layout.themeId);
     this._clearDynamicFx();
+    this._resetDrama();
+    this.stageStats = {
+      parries: 0,
+      reflected: 0,
+      maxCombo: this.run.combo,
+      livesLost: 0,
+      elapsed: 0,
+      feverReached: this.feverActive,
+      isBoss: !!layout.isBoss,
+    };
     this._buildBricksFromLayout(layout, stageNum);
 
     // Build Paired Spatial Portals & Kinetic Pinball Bumpers!
@@ -696,6 +762,7 @@ export class LumaEngine {
     if (!fromAoe) {
       this.run.combo += 1;
       this.run.hitCounter += 1;
+      if (this.run.combo > this.stageStats.maxCombo) this.stageStats.maxCombo = this.run.combo;
       if (this.run.combo > this.run.maxCombo) {
         this.run.maxCombo = this.run.combo;
         if (this.state === 'playing') {
@@ -703,15 +770,22 @@ export class LumaEngine {
           this.save.progressQuest('combos', this.run.maxCombo, 'max');
         }
       }
+      if (this.state === 'playing' && this.run.combo >= 20 && !this.feverActive) {
+        this._setFever(true);
+      }
       this.resonance = Math.min(100, this.resonance + 2.4 * this.run.resChargeMult);
     }
 
     const destroyed = br.hp <= 0;
     if (this.state === 'playing') {
-      this.audio.playBrickHit(this.run.combo, pan, destroyed, isCrit);
+      this.audio.playBrickHit(this.run.combo, pan, destroyed, isCrit, this.feverActive);
+      if (this.feverActive) {
+        this._spawnSparks(hitWorldX, hitWorldY, '#fde047', destroyed ? 7 : 3, -dirX, -dirY);
+      }
       if (destroyed && !fromAoe) {
         this.hitStop = Math.max(this.hitStop, isCrit ? 0.02 : 0.013);
         this._addShake(0.08, isCrit ? 3.8 : 2.2);
+        this._haptic(isCrit ? 12 : 7);
       } else if (!fromAoe) {
         this._addShake(0.05, 1.3);
       }
@@ -749,11 +823,13 @@ export class LumaEngine {
   }
 
   _onBrickDestroyed(br, cx, cy, st) {
+    this.lastBrokenPos = { x: cx, y: cy };
     this._spawnShards(cx, cy, st.fill, st.dark, br.type === 'boss' ? 28 : 15);
     this._spawnSparks(cx, cy, st.light, br.type === 'boss' ? 18 : 9, 0, 0);
     if (this.state !== 'playing') return;
 
-    const pts = Math.round((br.type === 'boss' ? 400 : 35) * (1 + Math.min(4, this.run.combo * 0.05)));
+    const feverMult = this.feverActive ? 2 : 1;
+    const pts = Math.round((br.type === 'boss' ? 400 : 35) * (1 + Math.min(4, this.run.combo * 0.05)) * feverMult);
     this.run.score += pts;
     this.run.bricksBroken += 1;
     this.run.bricksSinceSurge += 1;
@@ -861,6 +937,9 @@ export class LumaEngine {
     } else if (this.state === 'playing') {
       if (this.hitStop > 0) this.hitStop = Math.max(0, this.hitStop - dt);
       else this._updatePlaying(dt);
+    } else if (this.state === 'stage_clear_fx') {
+      if (this.hitStop > 0) this.hitStop = Math.max(0, this.hitStop - dt);
+      else this._updateStageClearFx(dt);
     }
 
     this._render();
@@ -878,24 +957,70 @@ export class LumaEngine {
     }
   }
 
-  _updatePlaying(dt) {
-    // 1. Paddle motion
+  _updatePlaying(rawDt) {
+    // 0. Last-Brick Dramatic Bullet-Time Director (Peggle-style tension before final shatter!)
+    if (this.balls.some((b) => !b.stuck)) this.stageStats.elapsed += rawDt;
+    if (this.dramaPulseCd > 0) this.dramaPulseCd = Math.max(0, this.dramaPulseCd - rawDt);
+
+    const aliveClearable = this.bricks.filter((b) => b.hp > 0 && b.type !== 'steel');
+    let dramaEngaged = false;
+    if (aliveClearable.length === 1) {
+      const target = aliveClearable[0];
+      const maxOneHit = Math.max(2, Math.ceil(this.run.damageMult * (this.run.parryMult + 0.5)));
+      if (target.hp <= maxOneHit && this.dramaTimer < 0.72) {
+        const tcx = target.x + target.w / 2;
+        const tcy = target.y + target.h / 2;
+        const approaching = this.balls.some((b) => {
+          if (b.stuck) return false;
+          const dx = tcx - b.x;
+          const dy = tcy - b.y;
+          const dist = Math.hypot(dx, dy);
+          return dist < 142 && (dx * b.vx + dy * b.vy) > 0;
+        }) || this.counterBolts.some((cb) => Math.hypot(tcx - cb.x, tcy - cb.y) < 160);
+
+        if (approaching) {
+          dramaEngaged = true;
+          this.dramaTarget = target;
+          this.dramaFocusX += (tcx - this.dramaFocusX) * Math.min(1, rawDt * 8);
+          this.dramaFocusY += (tcy - this.dramaFocusY) * Math.min(1, rawDt * 8);
+          if (this.dramaTimer === 0 && this.dramaPulseCd <= 0) {
+            this.audio.playDramaPulse();
+            this.dramaPulseCd = 1.4;
+          }
+          this.dramaTimer += rawDt;
+        }
+      }
+    }
+
+    if (dramaEngaged) {
+      this.dramaScale += (0.26 - this.dramaScale) * Math.min(1, rawDt * 18);
+      this.dramaZoom += (1.11 - this.dramaZoom) * Math.min(1, rawDt * 9);
+    } else {
+      this.dramaTarget = null;
+      this.dramaScale += (1.0 - this.dramaScale) * Math.min(1, rawDt * 14);
+      this.dramaZoom += (1.0 - this.dramaZoom) * Math.min(1, rawDt * 10);
+      this.dramaTimer = Math.max(0, this.dramaTimer - rawDt * 1.8);
+    }
+
+    const dt = rawDt * this.dramaScale;
+
+    // 1. Paddle motion (uses rawDt so steering stays silky responsive even in bullet-time!)
     const keyDir = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
-    if (keyDir !== 0) this.paddle.targetX += keyDir * 580 * dt;
+    if (keyDir !== 0) this.paddle.targetX += keyDir * 580 * rawDt;
     const zapFactor = this.paddle.zapTimer > 0 ? 0.72 : 1.0;
     const desiredW = Math.min(230, 108 * this.run.paddleWidthMult * (this.paddle.wideTimer > 0 ? 1.38 : 1) * zapFactor);
-    this.paddle.width += (desiredW - this.paddle.width) * Math.min(1, dt * 10);
+    this.paddle.width += (desiredW - this.paddle.width) * Math.min(1, rawDt * 10);
     const halfW = this.paddle.width / 2;
     this.paddle.targetX = Math.max(halfW + 10, Math.min(BOARD_W - halfW - 10, this.paddle.targetX));
 
     this.paddle.prevX = this.paddle.x;
-    this.paddle.x += (this.paddle.targetX - this.paddle.x) * Math.min(1, dt * 24);
-    this.paddle.vx = (this.paddle.x - this.paddle.prevX) / Math.max(0.001, dt);
+    this.paddle.x += (this.paddle.targetX - this.paddle.x) * Math.min(1, rawDt * 24);
+    this.paddle.vx = (this.paddle.x - this.paddle.prevX) / Math.max(0.001, rawDt);
 
-    this.paddle.recoilY += (0 - this.paddle.recoilY) * Math.min(1, dt * 26);
-    if (this.paddle.impactFlash > 0) this.paddle.impactFlash = Math.max(0, this.paddle.impactFlash - dt * 7);
-    if (this.paddle.parryTimer > 0) this.paddle.parryTimer = Math.max(0, this.paddle.parryTimer - dt);
-    if (this.paddle.parryCooldown > 0) this.paddle.parryCooldown = Math.max(0, this.paddle.parryCooldown - dt);
+    this.paddle.recoilY += (0 - this.paddle.recoilY) * Math.min(1, rawDt * 26);
+    if (this.paddle.impactFlash > 0) this.paddle.impactFlash = Math.max(0, this.paddle.impactFlash - rawDt * 7);
+    if (this.paddle.parryTimer > 0) this.paddle.parryTimer = Math.max(0, this.paddle.parryTimer - rawDt);
+    if (this.paddle.parryCooldown > 0) this.paddle.parryCooldown = Math.max(0, this.paddle.parryCooldown - rawDt);
     if (this.paddle.wideTimer > 0) this.paddle.wideTimer = Math.max(0, this.paddle.wideTimer - dt);
     if (this.paddle.zapTimer > 0) this.paddle.zapTimer = Math.max(0, this.paddle.zapTimer - dt);
     if (this.paddle.pierceTimer > 0) this.paddle.pierceTimer = Math.max(0, this.paddle.pierceTimer - dt);
@@ -935,7 +1060,12 @@ export class LumaEngine {
           this.paddle.impactFlash = 1.0;
           this.hitStop = 0.035;
           this._addShake(0.18, 5.2);
+          this._haptic(20);
           this.audio.playReflectCounter();
+          this.stageStats.parries += 1;
+          this.stageStats.reflected += 1;
+          this.run.combo += 2;
+          if (this.run.combo >= 20 && !this.feverActive) this._setFever(true);
           this.save.recordStat('perfectParries', 1, 'add');
           this.save.recordStat('orbsReflected', 1, 'add');
           this.save.progressQuest('parries', 1);
@@ -1272,7 +1402,7 @@ export class LumaEngine {
           this._spawnSparks(b.x, PADDLE_Y - PADDLE_H / 2, isParry ? this.theme.ballPower : this.theme.paddleCap, isParry ? 10 : 5, 0, -1);
 
           if (!isDemo) {
-            this.run.combo = 0;
+            // Keep musical rally streak alive on clean catches; Perfect Parry adds +2 streak!
             this.audio.playPaddleBounce((this.paddle.x / BOARD_W) * 2 - 1, isParry);
             if (isParry) {
               this.paddle.parryTimer = 0;
@@ -1280,6 +1410,16 @@ export class LumaEngine {
               b.pierceLeft = this.run.parryPierce;
               this.hitStop = 0.028;
               this._addShake(0.14, 3.8);
+              this._haptic(16);
+              this.stageStats.parries += 1;
+              this.run.combo += 2;
+              if (this.run.combo > this.stageStats.maxCombo) this.stageStats.maxCombo = this.run.combo;
+              if (this.run.combo > this.run.maxCombo) {
+                this.run.maxCombo = this.run.combo;
+                this.save.recordStat('maxCombo', this.run.maxCombo, 'max');
+                this.save.progressQuest('combos', this.run.maxCombo, 'max');
+              }
+              if (this.run.combo >= 20 && !this.feverActive) this._setFever(true);
               this.save.recordStat('perfectParries', 1, 'add');
               this.save.progressQuest('parries', 1);
               this._spawnRipple(b.x, PADDLE_Y, this.theme.ballPower, 105, 0.45, 3.5);
@@ -1432,8 +1572,13 @@ export class LumaEngine {
 
     if (!isDemo && this.balls.length === 0) {
       this.lives -= 1;
+      this.stageStats.livesLost += 1;
+      this.run.combo = 0;
+      this._setFever(false);
+      this._resetDrama();
       this.audio.playLifeLost();
       this._addShake(0.22, 5);
+      this._haptic([24, 30, 24]);
       if (this.lives <= 0) this._finishRun(false);
       else {
         this._resetServeBalls();
@@ -1480,10 +1625,24 @@ export class LumaEngine {
     if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
   }
 
+  _pickStageTitleKey(stars) {
+    const s = this.stageStats;
+    if (s.isBoss && s.reflected >= 1) return 'hlBossCounter';
+    if (s.isBoss && s.livesLost === 0) return 'hlBossSlayer';
+    if (s.parries >= 4) return 'hlParryVirtuoso';
+    if (s.feverReached || s.maxCombo >= 25) return 'hlFeverMaestro';
+    if (s.elapsed > 0 && s.elapsed <= 28) return 'hlBlitzClear';
+    if (s.livesLost === 0 && stars === 3) return 'hlFlawless';
+    if (this.lives === 1) return 'hlClutch';
+    return 'hlHarmonic';
+  }
+
   _onStageClear() {
-    this.audio.playStageClear();
+    const isBoss = !!this.currentLayout?.isBoss;
     const stars = this.lives >= 3 ? 3 : this.lives === 2 ? 2 : 1;
     const bonus = Math.round((45 + this.stage * 22 + stars * 15) * this.run.pearlMult);
+    const titleKey = this._pickStageTitleKey(stars);
+
     this.run.pearlsEarned += bonus;
     this.save.addPearls(bonus);
     this.save.progressQuest('stages', 1);
@@ -1499,9 +1658,133 @@ export class LumaEngine {
     while (picks.length < 3 && pool.length) {
       picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
-    this.state = 'perk_draft';
-    this.cb.onPerkDraft?.(this.stage, bonus, picks, stars);
+
+    // Launch Peggle-style 1.38s Stage Clear Finale Celebration (fireworks + pearl fountain + fanfare)!
+    this.audio.playFinaleFanfare(isBoss);
+    this._haptic([20, 35, 30]);
+    this.hitStop = 0.075;
+    this._addShake(0.24, isBoss ? 7.0 : 4.8);
+    this.dramaScale = 1.0;
+    this.dramaTarget = null;
+
+    const originX = this.lastBrokenPos?.x ?? BOARD_W / 2;
+    const originY = this.lastBrokenPos?.y ?? BOARD_H * 0.34;
+    this._spawnRipple(originX, originY, '#fde047', 280, 0.72, 4.5);
+    this._spawnRipple(originX, originY, '#38bdf8', 210, 0.58, 3.2);
+    this._spawnShards(originX, originY, '#fbbf24', '#f43f5e', 26);
+    this._spawnSparks(originX, originY, '#fef08a', 26, 0, 0);
+
+    // Remaining balls explode into celebratory fireworks!
+    for (const b of this.balls) {
+      this._spawnRipple(b.x, b.y, '#fbbf24', 110, 0.45, 2.8);
+      this._spawnSparks(b.x, b.y, '#fde047', 14, 0, 0);
+      this._spawnShards(b.x, b.y, '#38bdf8', '#f472b6', 10);
+    }
+    this.balls = [];
+    this.voidOrbs = [];
+    this.lasers = [];
+    this.counterBolts = [];
+
+    // Spawn luminous Golden Celebration Pearl Fountain vacuumed into the paddle!
+    const pearlCount = isBoss ? 18 : 12;
+    this.celebrationPearls = [];
+    for (let i = 0; i < pearlCount; i++) {
+      const ang = -Math.PI * 0.85 + (i / Math.max(1, pearlCount - 1)) * Math.PI * 0.7 + (Math.random() - 0.5) * 0.25;
+      const spd = 150 + Math.random() * 190;
+      this.celebrationPearls.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 90,
+        delay: 0.16 + i * 0.032,
+        idx: i,
+        r: 5.5 + (i % 3) * 0.9,
+      });
+    }
+
+    this.clearBannerText = isBoss ? tx(this.lang, 'bossClearBanner') : tx(this.lang, 'clearBanner', this.stage);
+    this.clearFxTimer = 1.38;
+    this.clearPending = { stage: this.stage, bonus, picks, stars, titleKey };
+    this.state = 'stage_clear_fx';
     this._emitHud();
+  }
+
+  _updateStageClearFx(dt) {
+    this.clearFxTimer -= dt;
+    this.dramaZoom += (1.0 - this.dramaZoom) * Math.min(1, dt * 4.5);
+    this.paddle.recoilY += (0 - this.paddle.recoilY) * Math.min(1, dt * 20);
+    if (this.paddle.impactFlash > 0) this.paddle.impactFlash = Math.max(0, this.paddle.impactFlash - dt * 5);
+    if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
+
+    // Animate golden celebration pearls arcing out then swooping straight into the paddle!
+    for (let i = this.celebrationPearls.length - 1; i >= 0; i--) {
+      const p = this.celebrationPearls[i];
+      if (p.delay > 0) {
+        p.delay -= dt;
+        p.vy += 520 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      } else {
+        const dx = this.paddle.x - p.x;
+        const dy = PADDLE_Y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 26) {
+          this.paddle.impactFlash = 0.75;
+          this.paddle.recoilY = 2.4;
+          this.audio.playPearlTick(p.idx);
+          this._spawnSparks(this.paddle.x + (Math.random() - 0.5) * 32, PADDLE_Y - 6, '#fde047', 4, 0, -1);
+          this.celebrationPearls.splice(i, 1);
+          continue;
+        }
+        const pull = 1280;
+        p.vx += (dx / dist) * pull * dt * 2.2;
+        p.vy += (dy / dist) * pull * dt * 2.2;
+        const spd = Math.hypot(p.vx, p.vy);
+        if (spd > 860) { p.vx = (p.vx / spd) * 860; p.vy = (p.vy / spd) * 860; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      }
+    }
+
+    // Keep ripples, stone shards, sparks & floats smoothly alive during celebration
+    for (let i = this.ripples.length - 1; i >= 0; i--) {
+      this.ripples[i].life -= dt;
+      if (this.ripples[i].life <= 0) this.ripples.splice(i, 1);
+    }
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      p.vy += 640 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+    }
+    for (let i = this.sparks.length - 1; i >= 0; i--) {
+      const sp = this.sparks[i];
+      sp.life -= dt;
+      if (sp.life <= 0) { this.sparks.splice(i, 1); continue; }
+      sp.vx *= Math.max(0, 1 - 4.5 * dt);
+      sp.vy *= Math.max(0, 1 - 4.5 * dt);
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+    }
+    for (let i = this.floats.length - 1; i >= 0; i--) {
+      const f = this.floats[i];
+      f.life -= dt;
+      f.y -= 36 * dt;
+      if (f.life <= 0) this.floats.splice(i, 1);
+    }
+
+    if (this.clearFxTimer <= 0 && this.clearPending) {
+      const pend = this.clearPending;
+      this.clearPending = null;
+      this.celebrationPearls = [];
+      this.dramaZoom = 1.0;
+      this.state = 'perk_draft';
+      this.cb.onPerkDraft?.(pend.stage, pend.bonus, pend.picks, pend.stars, pend.titleKey);
+      this._emitHud();
+    }
   }
 
   _finishRun(victory) {
@@ -1546,6 +1829,7 @@ export class LumaEngine {
       lives: this.lives,
       score: this.run.score,
       combo: this.run.combo,
+      fever: this.feverActive,
       balls: this.balls.length,
       floorShield: this.floorShield,
       resonance: Math.floor(this.resonance),
@@ -1644,6 +1928,13 @@ export class LumaEngine {
 
     ctx.setTransform(this.canvas.width / BOARD_W, 0, 0, this.canvas.height / BOARD_H, 0, 0);
     ctx.save();
+    if (this.dramaZoom > 1.001) {
+      const px = Math.max(80, Math.min(BOARD_W - 80, this.dramaFocusX));
+      const py = Math.max(70, Math.min(BOARD_H - 120, this.dramaFocusY));
+      ctx.translate(px, py);
+      ctx.scale(this.dramaZoom, this.dramaZoom);
+      ctx.translate(-px, -py);
+    }
     if (this.shakeTime > 0) {
       ctx.translate((Math.random() - 0.5) * this.shakeAmp, (Math.random() - 0.5) * this.shakeAmp);
     }
@@ -1665,6 +1956,19 @@ export class LumaEngine {
     for (let gx = 40; gx < BOARD_W; gx += 40) { ctx.moveTo(gx, 0); ctx.lineTo(gx, BOARD_H); }
     for (let gy = 40; gy < BOARD_H; gy += 40) { ctx.moveTo(0, gy); ctx.lineTo(BOARD_W, gy); }
     ctx.stroke();
+
+    // 2b. FEVER TIME Radiant Chromatic Border Pulse (20x No-Drop Rally!)
+    if (this.feverActive && (this.state === 'playing' || this.state === 'stage_clear_fx')) {
+      const fPulse = 0.55 + Math.sin(this.clock * 8) * 0.25;
+      const fHue = (this.clock * 110) % 360;
+      ctx.save();
+      ctx.strokeStyle = `hsla(${fHue}, 95%, 64%, ${fPulse * 0.65})`;
+      ctx.shadowColor = `hsl(${fHue}, 95%, 60%)`;
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(3, 3, BOARD_W - 6, BOARD_H - 6);
+      ctx.restore();
+    }
 
     // 3. Shockwave Ripples
     for (const r of this.ripples) {
@@ -1808,6 +2112,21 @@ export class LumaEngine {
       this._renderBrick(ctx, br, t, lang);
     }
 
+    // 6b. Last-Brick Dramatic Golden Target Aura (during Bullet-Time approach!)
+    if (this.dramaTarget && this.dramaTarget.hp > 0 && this.dramaScale < 0.85) {
+      const br = this.dramaTarget;
+      const pulse = 0.7 + Math.sin(this.clock * 22) * 0.3;
+      ctx.save();
+      ctx.strokeStyle = `rgba(254, 240, 138, ${pulse})`;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(br.x - 4, br.y - 4, br.w + 8, br.h + 8, 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 7. Chain-Lightning Arcs
     for (const a of this.arcs) {
       ctx.save();
@@ -1930,6 +2249,51 @@ export class LumaEngine {
 
     // 14. SLEEK NON-OVERLAPPING STACKED PICKUP TOAST FEED!
     this._renderPickupBanners(ctx, t);
+
+    // 15. Golden Celebration Pearl Fountain + Stage Clear Finale Banner!
+    if (this.celebrationPearls.length > 0) {
+      for (const p of this.celebrationPearls) {
+        ctx.save();
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 12;
+        const pg = ctx.createRadialGradient(p.x - 1.5, p.y - 1.5, 0.8, p.x, p.y, p.r);
+        pg.addColorStop(0, '#ffffff');
+        pg.addColorStop(0.5, '#fde047');
+        pg.addColorStop(1, '#d97706');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    if (this.state === 'stage_clear_fx' && this.clearBannerText) {
+      const prog = 1 - Math.max(0, this.clearFxTimer) / 1.38;
+      const alpha = prog < 0.16 ? prog / 0.16 : prog > 0.82 ? (1 - prog) / 0.18 : 1;
+      const scale = prog < 0.2 ? 0.86 + (prog / 0.2) * 0.14 : 1;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(BOARD_W / 2, BOARD_H * 0.42 - prog * 18);
+      ctx.scale(scale, scale);
+
+      const font = `900 22px ${UI_FONT}`;
+      ctx.font = font;
+      const bw = Math.min(BOARD_W - 44, ctx.measureText(this.clearBannerText).width + 52);
+      ctx.fillStyle = 'rgba(12, 16, 28, 0.86)';
+      ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
+      ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, -26, bw, 52, 26);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      this._drawCrispLabel(ctx, this.clearBannerText, 0, 1, font, '#fef08a');
+      ctx.restore();
+    }
 
     ctx.restore();
   }
@@ -2779,7 +3143,11 @@ export class LumaEngine {
     let rimColor = isPower ? t.ballPower : t.ballRim;
 
     if (!isPower) {
-      if (style === 'molten')     { trailColor = '#f97316'; midColor = '#fde047'; rimColor = '#dc2626'; }
+      if (this.feverActive && this.state === 'playing') {
+        trailColor = '#fbbf24';
+        midColor = '#fef08a';
+        rimColor = '#f43f5e';
+      } else if (style === 'molten')     { trailColor = '#f97316'; midColor = '#fde047'; rimColor = '#dc2626'; }
       else if (style === 'aurora') { trailColor = `hsl(${hue}, 90%, 62%)`; midColor = `hsl(${(hue + 50) % 360}, 95%, 82%)`; rimColor = `hsl(${(hue + 110) % 360}, 88%, 58%)`; }
       else if (style === 'solar_ring') { trailColor = '#fbbf24'; midColor = '#fef9c3'; rimColor = '#d97706'; }
       else if (style === 'quantum') { trailColor = '#06b6d4'; midColor = '#cffafe'; rimColor = '#4f46e5'; }

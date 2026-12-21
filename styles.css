@@ -227,6 +227,21 @@ html, body {
   box-shadow: 0 4px 14px var(--board-shadow);
 }
 .combo-pill small { font-size: 11px; margin-left: 2px; color: var(--text-muted); }
+.combo-pill.fever {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.94), rgba(225, 29, 72, 0.94));
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.58), 0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: feverPulse 0.72s ease-in-out infinite;
+}
+.combo-pill.fever small {
+  color: #fef08a;
+  font-weight: 800;
+}
+@keyframes feverPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
 
 /* In-Board Live Boss HP Bar (Top-Left, clear of Row 0 bricks & Combo Pill) */
 .boss-hud {
@@ -477,7 +492,9 @@ html, body {
   border-radius: 999px;
 }
 
-.wide-sheet { max-width: 500px; padding: 24px 18px; }
+.wide-sheet { max-width: 500px; padding: 20px 18px; }
+#perk-title { margin: 6px 0 2px; font-size: 20px; font-weight: 800; }
+#perk-bonus { margin-bottom: 12px; }
 .workshop-sheet {
   max-width: 510px;
   height: 88%;
@@ -656,6 +673,67 @@ html, body {
   gap: 6px;
 }
 .lobby-footer-hint b { color: var(--text-primary); }
+
+/* 3-Star Sequential Slam Ritual & Highlight Title inside Perk Draft */
+.clear-ritual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 8px;
+}
+.clear-stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.reveal-star {
+  font-size: 32px;
+  line-height: 1;
+  color: rgba(148, 163, 184, 0.25);
+  transform: scale(0.6);
+  opacity: 0.35;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+.reveal-star.mid {
+  font-size: 38px;
+  margin-top: -5px;
+}
+.reveal-star.earned {
+  color: #fbbf24;
+  opacity: 1;
+  text-shadow: 0 0 18px rgba(251, 191, 36, 0.78), 0 2px 4px rgba(120, 53, 15, 0.55);
+}
+.reveal-star.earned.pop {
+  animation: starSlam 0.44s cubic-bezier(0.22, 1.45, 0.45, 1) forwards;
+}
+.reveal-star.missed {
+  color: rgba(148, 163, 184, 0.28);
+  opacity: 0.45;
+  transform: scale(0.86);
+}
+@keyframes starSlam {
+  0%   { transform: scale(2.1) rotate(-18deg); opacity: 0; }
+  55%  { transform: scale(0.88) rotate(5deg); opacity: 1; }
+  80%  { transform: scale(1.12) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.clear-title-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.20), rgba(245, 158, 11, 0.08));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #f59e0b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+}
 
 /* 3-Card Synergy Draft */
 .perk-grid {
@@ -893,11 +971,31 @@ html, body {
   flex-direction: column;
   gap: 8px;
 }
+.chapter-block.perfect {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: linear-gradient(165deg, rgba(251, 191, 36, 0.14) 0%, rgba(128, 120, 112, 0.05) 58%);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.14), inset 0 1px 0 rgba(254, 240, 138, 0.35);
+}
 .chapter-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.chapter-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chapter-perfect-seal {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+  color: #1c1917;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 .chapter-title {
   font-size: 12px;
@@ -1149,6 +1247,12 @@ html, body {
   .boss-hud-title { font-size: 10px; }
   .boss-hud-hp { font-size: 9.5px; }
   .boss-hud-track { height: 4.5px; }
+
+  .clear-ritual { margin: 4px 0 6px; gap: 4px; }
+  .clear-stars { min-height: 32px; gap: 8px; }
+  .reveal-star { font-size: 26px; }
+  .reveal-star.mid { font-size: 31px; }
+  .clear-title-pill { font-size: 11px; padding: 3px 10px; }
 
   .perk-grid { grid-template-columns: 1fr; gap: 7px; }
   .perk-card {

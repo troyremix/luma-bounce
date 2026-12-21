@@ -16,6 +16,7 @@ export class HarmonyAudio {
     this.ambientTimer = null;
     this.ambientStep = 0;
     this.active = false;
+    this.fever = false;
   }
 
   ensure() {
@@ -41,8 +42,13 @@ export class HarmonyAudio {
 
   setActive(isPlaying) {
     this.active = isPlaying;
+    if (!isPlaying) this.fever = false;
     if (isPlaying && this.ambientEnabled) this.startAmbient();
     else this.stopAmbient();
+  }
+
+  setFever(on) {
+    this.fever = !!on;
   }
 
   _panner(pan = 0) {
@@ -53,8 +59,8 @@ export class HarmonyAudio {
     return p;
   }
 
-  // Warm wooden Marimba note climbing the pentatonic scale with combo!
-  playBrickHit(combo = 0, pan = 0, destroyed = false, isCrit = false) {
+  // Warm wooden Marimba note climbing the pentatonic scale with combo (+ Fever chorus sparkle!)
+  playBrickHit(combo = 0, pan = 0, destroyed = false, isCrit = false, fever = false) {
     if (!this.soundEnabled) return;
     const nowMs = performance.now();
     if (nowMs - this.lastNoteAt < 26) return;
@@ -111,17 +117,35 @@ export class HarmonyAudio {
     thud.start(now);
     thud.stop(now + 0.065);
 
-    // 3. Crystalline shimmer overtone when ceramic tile shatters or crits!
-    if (destroyed || isCrit) {
+    // 3. Crystalline shimmer overtone when ceramic tile shatters, crits, or during FEVER chorus!
+    if (destroyed || isCrit || fever) {
       const bell = ctx.createOscillator();
       const bg = ctx.createGain();
       bell.type = 'sine';
-      bell.frequency.setValueAtTime(freq * (isCrit ? 2.0 : 1.5), now + 0.01);
-      bg.gain.setValueAtTime(0.055, now + 0.01);
-      bg.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+      bell.frequency.setValueAtTime(freq * (isCrit || fever ? 2.0 : 1.5), now + 0.008);
+      bg.gain.setValueAtTime(fever ? 0.052 : 0.055, now + 0.008);
+      bg.gain.exponentialRampToValueAtTime(0.0008, now + (fever ? 0.36 : 0.42));
       bell.connect(bg).connect(dest);
-      bell.start(now + 0.01);
+      bell.start(now + 0.008);
       bell.stop(now + 0.44);
+    }
+
+    // 4. Upbeat subtle hi-hat groove tick during FEVER mode!
+    if (fever && combo % 2 === 0) {
+      const hatLen = Math.max(1, Math.floor(ctx.sampleRate * 0.024));
+      const hBuf = ctx.createBuffer(1, hatLen, ctx.sampleRate);
+      const hd = hBuf.getChannelData(0);
+      for (let i = 0; i < hatLen; i++) hd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / hatLen, 3);
+      const hs = ctx.createBufferSource();
+      hs.buffer = hBuf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 6400;
+      const hg = ctx.createGain();
+      hg.gain.setValueAtTime(0.055, now);
+      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+      hs.connect(hp).connect(hg).connect(dest);
+      hs.start(now);
     }
   }
 
@@ -351,7 +375,107 @@ export class HarmonyAudio {
     });
   }
 
-  // Serene Rhodes-like ambient breathing chord pad (super gentle, Apple Arcade vibe)
+  // Exhilarating chorus drop when hitting 20x FEVER!
+  playFeverEnter() {
+    if (!this.soundEnabled) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = i % 2 === 0 ? 'triangle' : 'sine';
+      const t = now + i * 0.036;
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.085, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.48);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.52);
+    });
+  }
+
+  // Dramatic low heartbeat timpani pulse when Last-Brick Bullet-Time engages!
+  playDramaPulse() {
+    if (!this.soundEnabled) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(102, now);
+    o.frequency.exponentialRampToValueAtTime(48, now + 0.24);
+    g.gain.setValueAtTime(0.16, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+    o.connect(g).connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.3);
+  }
+
+  // Peggle-inspired joyful finale fanfare on final brick shatter!
+  playFinaleFanfare(isBoss = false) {
+    if (!this.soundEnabled) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = isBoss
+      ? [261.63, 392.0, 523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98]
+      : [392.0, 523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = i >= notes.length - 2 ? 'triangle' : 'sine';
+      const t = now + i * 0.055;
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.095, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.72);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.76);
+    });
+  }
+
+  // Delicate ascending crystalline "tink!" as celebration pearls vacuum into the paddle
+  playPearlTick(idx = 0) {
+    if (!this.soundEnabled) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880 + Math.min(12, idx) * 65, now);
+    g.gain.setValueAtTime(0.048, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+    o.connect(g).connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.16);
+  }
+
+  // Sequential "Ding - Ding - DONG!" 3-star reveal chimes!
+  playStarChime(starIdx = 0) {
+    if (!this.soundEnabled) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const baseFreqs = [783.99, 987.77, 1174.66]; // G5 -> B5 -> D6
+    const f = baseFreqs[Math.min(2, Math.max(0, starIdx))];
+    const chord = starIdx === 2 ? [f, 1567.98, 2093.0] : [f, f * 1.5];
+    chord.forEach((cf, j) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = j === 0 ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(cf, now + j * 0.018);
+      g.gain.setValueAtTime(j === 0 ? 0.105 : 0.055, now + j * 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + (starIdx === 2 ? 0.62 : 0.36));
+      o.connect(g).connect(ctx.destination);
+      o.start(now + j * 0.018);
+      o.stop(now + 0.66);
+    });
+  }
+
+  // Serene Rhodes-like ambient breathing chord pad (blossoms with upper octave shimmer during FEVER!)
   startAmbient() {
     if (!this.ambientEnabled || this.ambientTimer) return;
     const ctx = this.ensure();
@@ -366,13 +490,14 @@ export class HarmonyAudio {
       if (!this.ambientEnabled || !this.active || !this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       const chord = chords[this.ambientStep++ % chords.length];
-      chord.forEach((f) => {
+      const notes = this.fever ? [...chord, chord[2] * 2, chord[3] * 2] : chord;
+      notes.forEach((f, idx) => {
         const o = this.ctx.createOscillator();
         const g = this.ctx.createGain();
-        o.type = 'sine';
+        o.type = this.fever && idx >= 4 ? 'triangle' : 'sine';
         o.frequency.setValueAtTime(f, now);
         g.gain.setValueAtTime(0.0005, now);
-        g.gain.linearRampToValueAtTime(0.015, now + 0.8);
+        g.gain.linearRampToValueAtTime(idx >= 4 ? 0.011 : (this.fever ? 0.019 : 0.015), now + 0.65);
         g.gain.exponentialRampToValueAtTime(0.0005, now + 3.4);
         o.connect(g).connect(this.ctx.destination);
         o.start(now);

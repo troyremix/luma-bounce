@@ -35,6 +35,7 @@ const els = {
 let wsTab = 'upgrades';
 let activePerkChoices = [];
 let activePerkMeta = null;
+let starRevealTimers = [];
 let lastEnd = null;
 let lastHud = null;
 
@@ -200,8 +201,10 @@ function renderHud(h) {
 
   $('hud-lives').textContent = isLobby ? '' : '♥'.repeat(Math.max(0, h.lives));
   els.serveHint.classList.toggle('hidden', !(isPlaying && h.serving));
-  els.comboPill.classList.toggle('hidden', !(isPlaying && h.combo >= 3));
-  $('combo-num').textContent = h.combo;
+  els.comboPill.classList.toggle('hidden', !(isPlaying && (h.combo >= 3 || h.fever)));
+  els.comboPill.classList.toggle('fever', !!h.fever);
+  $('combo-num').textContent = h.fever ? `🔥 ${h.combo}` : h.combo;
+  $('combo-suffix').textContent = h.fever ? tx(lang, 'feverComboSuffix') : tx(lang, 'comboSuffix');
 
   // Live Boss HP Bar HUD
   const showBoss = isPlaying && !!h.boss;
@@ -238,19 +241,49 @@ function renderHud(h) {
   $('res-text').textContent = ready ? tx(lang, 'resReady') : tx(lang, 'resCharging', h.resonance);
 }
 
-function openPerkDraft(stageNum, bonusPearls, choices, stars = 3) {
+function clearStarTimers() {
+  starRevealTimers.forEach((id) => clearTimeout(id));
+  starRevealTimers = [];
+}
+
+function openPerkDraft(stageNum, bonusPearls, choices, stars = 3, titleKey = 'hlHarmonic') {
+  clearStarTimers();
   activePerkChoices = choices;
-  activePerkMeta = { stageNum, bonusPearls, stars };
-  renderPerkDraft();
+  activePerkMeta = { stageNum, bonusPearls, stars, titleKey };
+  renderPerkDraft(true);
   els.perkOverlay.classList.remove('hidden');
 }
 
-function renderPerkDraft() {
+function renderPerkDraft(animateStars = false) {
   if (!activePerkMeta) return;
   const lang = save.data.lang;
+  const stars = Math.max(1, Math.min(3, activePerkMeta.stars ?? 3));
   $('txt-perk-kicker').textContent = tx(lang, 'perkKicker');
   $('perk-title').textContent = tx(lang, 'perkTitle', activePerkMeta.stageNum);
-  $('perk-bonus').textContent = tx(lang, 'perkBonus', activePerkMeta.bonusPearls, activePerkMeta.stars ?? 3);
+  $('clear-title-pill').textContent = tx(lang, activePerkMeta.titleKey || 'hlHarmonic');
+  $('perk-bonus').textContent = tx(lang, 'perkBonusSimple', activePerkMeta.bonusPearls);
+
+  const starEls = document.querySelectorAll('#clear-stars .reveal-star');
+  if (animateStars) {
+    starEls.forEach((el) => el.classList.remove('earned', 'pop', 'missed'));
+    starEls.forEach((el, idx) => {
+      const tid = setTimeout(() => {
+        if (idx < stars) {
+          el.classList.add('earned', 'pop');
+          audio.playStarChime(idx);
+        } else {
+          el.classList.add('missed');
+        }
+      }, 160 + idx * 240);
+      starRevealTimers.push(tid);
+    });
+  } else {
+    starEls.forEach((el, idx) => {
+      el.classList.toggle('earned', idx < stars);
+      el.classList.toggle('missed', idx >= stars);
+    });
+  }
+
   const grid = $('perk-grid');
   grid.innerHTML = '';
   activePerkChoices.forEach((p, idx) => {
@@ -269,6 +302,7 @@ function renderPerkDraft() {
 }
 
 function choosePerk(id) {
+  clearStarTimers();
   els.perkOverlay.classList.add('hidden');
   activePerkChoices = [];
   activePerkMeta = null;
@@ -311,15 +345,19 @@ function renderStages() {
     });
     const chStars = stageIndices.reduce((acc, idx) => acc + (d.stageStars[idx + 1] || 0), 0);
     const chMax = stageIndices.length * 3;
+    const isPerfect = chMax > 0 && chStars >= chMax;
 
     const block = document.createElement('div');
-    block.className = 'chapter-block';
+    block.className = `chapter-block${isPerfect ? ' perfect' : ''}`;
 
     const hdr = document.createElement('div');
     hdr.className = 'chapter-header';
     hdr.innerHTML = `
       <span class="chapter-title">${tx(lang, 'chapterLabel', ch.id, pickLang(lang, ch, 'name'))}</span>
-      <span class="chapter-stars">${chStars} / ${chMax} ★</span>
+      <span class="chapter-right">
+        ${isPerfect ? `<span class="chapter-perfect-seal">${tx(lang, 'chapterPerfect')}</span>` : ''}
+        <span class="chapter-stars">${chStars} / ${chMax} ★</span>
+      </span>
     `;
     block.appendChild(hdr);
 
