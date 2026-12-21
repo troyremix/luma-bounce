@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>琉光音律 · LUMA BOUNCE</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Subtle Achievement & Cosmetic Unlock Toast Stack -->
+    <div id="toast-stack"></div>
+
+    <!-- Main Centered Tactile Stage Container -->
+    <main class="stage-frame">
+      <!-- Top Minimalist HUD Strip -->
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="pill-chip" id="hud-stage">琉光音律</div>
+          <div class="lives-strip" id="hud-lives"></div>
+        </div>
+        <div class="top-right">
+          <div class="pill-chip score-chip"><span class="chip-label">SCORE</span><strong id="hud-score">0</strong></div>
+          <div class="pill-chip pearl-chip"><span class="pearl-dot"></span><strong id="hud-pearls">120</strong></div>
+          <button id="btn-lang-top" class="lang-btn" title="切换语言 / Switch Language">EN</button>
+          <button id="btn-pause" class="circle-btn hidden" title="暂停 / Pause [Esc]">❚❚</button>
+        </div>
+      </header>
+
+      <!-- Architectural Canvas Wrapper -->
+      <div class="board-shell">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- In-Board Floating Status Hints -->
+        <div id="boss-hud" class="boss-hud hidden">
+          <div class="boss-hud-top">
+            <span class="boss-hud-title">♛ <span id="boss-hud-name">BOSS</span></span>
+            <span class="boss-hud-hp" id="boss-hud-hp">50/50</span>
+          </div>
+          <div class="boss-hud-track">
+            <div class="boss-hud-fill" id="boss-hud-fill"></div>
+          </div>
+        </div>
+        <div id="serve-hint" class="serve-hint hidden">
+          点击或按 <b>Space</b> 发球 · 接球瞬间点击触发 <b>完美弹反 ✦</b>
+        </div>
+        <div id="combo-pill" class="combo-pill hidden">
+          <span id="combo-num">0</span><small id="combo-suffix">× 连弹</small>
+        </div>
+
+        <!-- ================= LOBBY OVERLAY ================= -->
+        <section id="lobby-overlay" class="glass-overlay">
+          <div class="lobby-card">
+            <div class="kicker" id="txt-brand-kicker">TACTILE ARCADE · BRICK BREAKER</div>
+            <h1 class="hero-title"><span id="txt-brand-title" class="title-main">琉光音律</span><span id="txt-brand-sub" class="title-sub">LUMA BOUNCE</span></h1>
+            <p class="hero-sub" id="txt-hero-desc">精雕宝石石砖 · 硬核碎裂打击感 · 实时弹反与五声音阶共鸣</p>
+
+            <!-- Curated Vivid Stone Theme Swatches -->
+            <div class="theme-bar" id="theme-swatches">
+              <button class="swatch active" data-theme="auto" id="txt-theme-auto">自动</button>
+              <button class="swatch" data-theme="obsidian_vivid" style="--sw:#0ea5e9" title="曜石晶彩 / Obsidian Vivid"></button>
+              <button class="swatch" data-theme="vivid_daylight" style="--sw:#2563eb" title="晴空釉彩 / Vivid Daylight"></button>
+              <button class="swatch" data-theme="solar_flare" style="--sw:#f97316" title="炽烈霓虹 / Solar Flare"></button>
+              <button class="swatch" data-theme="emerald_arcade" style="--sw:#10b981" title="翡翠律动 / Emerald Arcade"></button>
+            </div>
+
+            <div class="lobby-actions">
+              <button id="btn-start-campaign" class="tactile-btn primary">
+                <span id="txt-start-campaign">开始乐章 · 第 1 幕</span>
+                <small id="txt-start-campaign-sub">精雕关卡 · 首领核心 · 过关三选一共鸣卡</small>
+              </button>
+              <button id="btn-start-endless" class="tactile-btn subtle">
+                <span id="txt-start-endless">∞ 无尽谐振模式</span>
+                <small id="txt-best-record">最高纪录：0 分</small>
+              </button>
+            </div>
+
+            <div class="lobby-secondary-row">
+              <button id="btn-open-stages" class="mini-pill-btn">
+                🗺 <span id="txt-btn-stages">章节选关</span> <span id="badge-stars" class="star-chip">0★</span>
+              </button>
+              <button id="btn-open-workshop" class="mini-pill-btn">
+                ✦ <span id="txt-btn-workshop">工坊强化</span> <span id="dot-workshop" class="notif-dot hidden"></span>
+              </button>
+              <button id="btn-open-styles" class="mini-pill-btn">
+                ◈ <span id="txt-btn-styles">外观工坊</span>
+              </button>
+              <button id="btn-open-quests" class="mini-pill-btn">
+                ◇ <span id="txt-btn-quests">任务成就</span> <span id="badge-quests" class="notif-count hidden">0</span>
+              </button>
+              <button id="btn-audio-toggle" class="mini-pill-btn">♪ 音效开</button>
+            </div>
+
+            <div class="lobby-footer-hint">
+              <span id="txt-hint-move">鼠标 / A D 滑行挡板</span>
+              <span id="txt-hint-parry">左键 / Space 完美弹反</span>
+              <span id="txt-hint-ult">右键 / E 共鸣脉冲</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PERK DRAFT OVERLAY ================= -->
+        <section id="perk-overlay" class="glass-overlay hidden">
+          <div class="modal-sheet wide-sheet">
+            <div class="kicker" id="txt-perk-kicker">HARMONIC SYNERGY</div>
+            <h2 id="perk-title">第 1 幕通晓 · 挑选共鸣秘法</h2>
+            <p class="sheet-sub" id="perk-bonus">过关奖励 +50 珍珠 · 点击或按 1 / 2 / 3 选择</p>
+            <div id="perk-grid" class="perk-grid"></div>
+          </div>
+        </section>
+
+        <!-- ================= WORKSHOP / STYLES / QUESTS / ACHIEVEMENTS MODAL ================= -->
+        <section id="workshop-overlay" class="glass-overlay hidden">
+          <div class="modal-sheet workshop-sheet">
+            <div class="sheet-header">
+              <div class="tab-group">
+                <button class="tab-pill active" data-tab="upgrades" id="tab-upgrades">✦ 工坊强化</button>
+                <button class="tab-pill" data-tab="styles" id="tab-styles">◈ 球与挡板</button>
+                <button class="tab-pill" data-tab="quests" id="tab-quests">◎ 任务 <span id="tab-q-count" class="notif-count hidden">0</span></button>
+                <button class="tab-pill" data-tab="achievements" id="tab-ach">◇ 成就 <span id="tab-ach-count" class="notif-count hidden">0</span></button>
+              </div>
+              <div class="sheet-right">
+                <div class="pill-chip pearl-chip"><span class="pearl-dot"></span><strong id="ws-pearls">120</strong></div>
+                <button id="btn-close-ws" class="circle-btn">✕</button>
+              </div>
+            </div>
+            <div id="ws-body" class="ws-body"></div>
+          </div>
+        </section>
+
+        <!-- ================= CHAPTER STAGE SELECT MODAL ================= -->
+        <section id="stages-overlay" class="glass-overlay hidden">
+          <div class="modal-sheet workshop-sheet stages-sheet">
+            <div class="sheet-header">
+              <div class="stages-header-left">
+                <span class="stages-title-icon">🗺</span>
+                <h2 id="txt-stages-title" class="stages-modal-title">乐章选关</h2>
+              </div>
+              <div class="sheet-right">
+                <div class="pill-chip star-total-chip">
+                  <strong id="stages-stars-total">0 / 60 ★</strong>
+                </div>
+                <button id="btn-close-stages" class="circle-btn">✕</button>
+              </div>
+            </div>
+            <p id="txt-stages-hint" class="stages-hint">点击任意已解锁关卡重玩刷三星或练弹反</p>
+            <div id="stages-body" class="stages-body"></div>
+            <button id="btn-play-infinite" class="tactile-btn primary stages-infinite-btn hidden">
+              <span id="txt-play-infinite">▶ 挑战无限乐章 · 第 21 幕</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= PAUSE OVERLAY ================= -->
+        <section id="pause-overlay" class="glass-overlay hidden">
+          <div class="modal-sheet compact-sheet">
+            <div class="kicker" id="txt-paused-kicker">PAUSED</div>
+            <h2 id="txt-paused-title">乐章暂歇</h2>
+            <div class="settings-list">
+              <label class="setting-row"><span id="txt-opt-sound">♪ 音律与碎石音效</span><input type="checkbox" id="opt-sound" checked /></label>
+              <label class="setting-row"><span id="txt-opt-ambient">☁ 柔光氛围和弦</span><input type="checkbox" id="opt-ambient" checked /></label>
+              <label class="setting-row"><span id="txt-opt-shake">◎ 撞击震动反馈</span><input type="checkbox" id="opt-shake" checked /></label>
+              <div class="setting-row">
+                <span id="txt-opt-lang">🌐 界面语言 (中文 / EN)</span>
+                <button id="btn-lang-pause" class="lang-btn">中文 / EN</button>
+              </div>
+            </div>
+            <div class="sheet-actions">
+              <button id="btn-resume" class="tactile-btn primary"><span id="txt-btn-resume">继续演奏</span></button>
+              <button id="btn-quit" class="tactile-btn subtle"><span id="txt-btn-quit">返回主界面</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= RUN END OVERLAY ================= -->
+        <section id="end-overlay" class="glass-overlay hidden">
+          <div class="modal-sheet compact-sheet">
+            <div class="kicker" id="end-kicker">RESONANCE COMPLETE</div>
+            <h2 id="end-title">乐章落幕</h2>
+            <div class="summary-grid">
+              <div class="sum-box"><span id="txt-stat-score">最终得分</span><strong id="end-score">0</strong></div>
+              <div class="sum-box"><span id="txt-stat-stage">到达幕数</span><strong id="end-stage">1</strong></div>
+              <div class="sum-box"><span id="txt-stat-combo">最高连弹</span><strong id="end-combo">0×</strong></div>
+              <div class="sum-box accent"><span id="txt-stat-pearls">收获珍珠</span><strong id="end-pearls">+0</strong></div>
+            </div>
+            <div class="sheet-actions">
+              <button id="btn-retry" class="tactile-btn primary"><span id="txt-btn-retry">再奏一曲</span></button>
+              <button id="btn-end-ws" class="tactile-btn subtle"><span id="txt-btn-go-ws">✦ 前往工坊与外观</span></button>
+              <button id="btn-end-home" class="mini-pill-btn wide-link"><span id="txt-btn-home">返回主界面</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Precision Instrument HUD Strip -->
+      <footer class="bottom-bar">
+        <div class="bottom-left-stack">
+          <div id="buffs-row" class="buffs-row"></div>
+          <div id="perks-row" class="perks-row"></div>
+        </div>
+        <div class="bottom-actions">
+          <button id="btn-parry" class="parry-btn" disabled>
+            <span class="parry-icon">✦</span>
+            <span id="txt-btn-parry">弹反</span>
+            <kbd class="res-kbd">Space</kbd>
+          </button>
+          <button id="btn-resonance" class="resonance-btn" disabled>
+            <div class="res-fill" id="res-fill"></div>
+            <span class="res-inner">
+              <span class="res-badge">◎</span>
+              <span class="res-text" id="res-text">共鸣脉冲 0%</span>
+              <kbd class="res-kbd">E</kbd>
+            </span>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>
