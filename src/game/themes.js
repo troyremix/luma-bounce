@@ -1,223 +1,223 @@
-// 5 Curated High-Aesthetic Opaque Carved-Stone & Cloisonné Jewel Palettes — 1 Signature World per Chapter!
+// 5 Curated Gallery Morandi Opaque Carved-Ceramic & Mineral Glaze Palettes — 1 Signature World per Chapter!
 
 export const THEMES = [
-  // ================= CHAPTER 1: OBSIDIAN SAPPHIRE (Swiss Watch Midnight Blue & Champagne Gold) =================
+  // ================= CHAPTER 1: NORDIC SLATE & SAND (Dusk Stoneware Morandi) =================
   {
     id: 'obsidian_vivid',
-    name: '曜石深海',
-    en: 'Obsidian Sapphire',
+    name: '静谧暮蓝',
+    en: 'Nordic Slate',
     isDark: true,
-    swatch: '#2563eb',
-    previewDots: ['#0ea5e9', '#2563eb', '#d97706'],
-    pageBg: 'linear-gradient(155deg, #070b14 0%, #0f172a 55%, #080d18 100%)',
-    boardBase: '#0d1322',
-    boardVignette: 'rgba(4, 7, 15, 0.60)',
-    boardGrid: 'rgba(148, 184, 232, 0.068)',
-    boardShadow: 'rgba(0, 0, 0, 0.58)',
-    textPrimary: '#f8fafc',
-    textMuted: '#94a3b8',
-    surfaceGlass: 'rgba(19, 27, 46, 0.88)',
-    surfaceBorder: 'rgba(148, 184, 232, 0.22)',
-    accent: '#38bdf8',
-    accentSoft: 'rgba(56, 189, 248, 0.20)',
-    paddleBody: '#1e293b',
-    paddleTop: '#334155',
-    paddleCap: '#38bdf8',
-    paddleCore: '#7dd3fc',
+    swatch: '#647c99',
+    previewDots: ['#6e9496', '#647c99', '#b59e82'],
+    pageBg: 'linear-gradient(155deg, #13161d 0%, #1c202a 55%, #12151c 100%)',
+    boardBase: '#171b24',
+    boardVignette: 'rgba(8, 10, 16, 0.52)',
+    boardGrid: 'rgba(186, 198, 214, 0.055)',
+    boardShadow: 'rgba(0, 0, 0, 0.52)',
+    textPrimary: '#f3f1ec',
+    textMuted: '#9ea6b3',
+    surfaceGlass: 'rgba(28, 33, 44, 0.90)',
+    surfaceBorder: 'rgba(186, 198, 214, 0.18)',
+    accent: '#7d9db8',
+    accentSoft: 'rgba(125, 157, 184, 0.22)',
+    paddleBody: '#252b38',
+    paddleTop: '#3c4557',
+    paddleCap: '#7d9db8',
+    paddleCore: '#b8d0e0',
     ballCore: '#ffffff',
-    ballRim: '#38bdf8',
-    ballPower: '#fbbf24',
+    ballRim: '#93b2c9',
+    ballPower: '#d4b47c',
     brickTints: [
-      { fill: '#0ea5e9', light: '#67e8f9', dark: '#0369a1', ink: '#ffffff' }, // Glacier Aqua
-      { fill: '#2563eb', light: '#60a5fa', dark: '#1e40af', ink: '#ffffff' }, // Aegean Cobalt
-      { fill: '#d97706', light: '#fcd34d', dark: '#92400e', ink: '#ffffff' }, // Champagne Gold
-      { fill: '#6366f1', light: '#a5b4fc', dark: '#3730a3', ink: '#ffffff' }, // Royal Tanzanite
-      { fill: '#e11d48', light: '#fda4af', dark: '#9f1239', ink: '#ffffff' }, // Velvet Ruby
-      { fill: '#9333ea', light: '#d8b4fe', dark: '#6b21a8', ink: '#ffffff' }, // Imperial Amethyst
-      { fill: '#475569', light: '#94a3b8', dark: '#1e293b', ink: '#f8fafc' }, // Basalt Slate
+      { fill: '#6e9496', light: '#95b7b8', dark: '#4b6d70', ink: '#fdfbf7' }, // Misty Seafoam
+      { fill: '#647c99', light: '#8da3be', dark: '#435770', ink: '#fdfbf7' }, // Nordic Slate Blue
+      { fill: '#b59e82', light: '#d1be9f', dark: '#8a755b', ink: '#26211c' }, // Warm Oat Sand
+      { fill: '#b57363', light: '#d29688', dark: '#894f42', ink: '#fdfbf7' }, // Dusty Terracotta
+      { fill: '#7c7291', light: '#a197b5', dark: '#584f6b', ink: '#fdfbf7' }, // Smoked Lavender
+      { fill: '#966678', light: '#ba8d9e', dark: '#6e4554', ink: '#fdfbf7' }, // Dusk Mauve
+      { fill: '#535863', light: '#777d8a', dark: '#363a42', ink: '#f4f1ea' }, // Basalt Ash
     ],
     special: {
-      prism: { fill: '#06b6d4', light: '#67e8f9', dark: '#0e7490', ink: '#ffffff' },
-      bomb:  { fill: '#e11d48', light: '#fb7185', dark: '#9f1239', ink: '#ffffff' },
-      beam:  { fill: '#eab308', light: '#fef08a', dark: '#a16207', ink: '#1c1917' },
-      steel: { fill: '#64748b', light: '#94a3b8', dark: '#334155', ink: '#ffffff' },
-      boss:  { fill: '#be123c', light: '#fda4af', dark: '#881337', ink: '#ffffff' },
+      prism: { fill: '#5f8e91', light: '#87b5b8', dark: '#3f676a', ink: '#fdfbf7' },
+      bomb:  { fill: '#a85652', light: '#c97c78', dark: '#7c3936', ink: '#fdfbf7' },
+      beam:  { fill: '#c4a46a', light: '#dec38e', dark: '#967944', ink: '#26211c' },
+      steel: { fill: '#636973', light: '#8b919c', dark: '#41464f', ink: '#f4f1ea' },
+      boss:  { fill: '#8c4251', light: '#b56c7b', dark: '#612834', ink: '#fdfbf7' },
     },
   },
 
-  // ================= CHAPTER 2: PORCELAIN CERAMIC (Museum Ivory, Celadon, Cobalt Blue & Cinnabar Seal) =================
+  // ================= CHAPTER 2: MORANDI ATELIER (Sunlit Warm Limestone & Matte Ceramic Vessels) =================
   {
     id: 'vivid_daylight',
-    name: '景泰晴釉',
-    en: 'Porcelain Glaze',
+    name: '暖瓷莫兰迪',
+    en: 'Morandi Atelier',
     isDark: false,
-    swatch: '#0d9488',
-    previewDots: ['#0d9488', '#1d4ed8', '#dc2626'],
-    pageBg: 'linear-gradient(155deg, #f7f3ec 0%, #ede6da 55%, #e5dccd 100%)',
-    boardBase: '#faf7f2',
-    boardVignette: 'rgba(120, 108, 92, 0.14)',
-    boardGrid: 'rgba(68, 64, 60, 0.062)',
-    boardShadow: 'rgba(41, 37, 36, 0.15)',
-    textPrimary: '#1c1917',
-    textMuted: '#57534e',
-    surfaceGlass: 'rgba(255, 252, 247, 0.90)',
-    surfaceBorder: 'rgba(68, 64, 60, 0.14)',
-    accent: '#1d4ed8',
-    accentSoft: 'rgba(29, 78, 216, 0.14)',
-    paddleBody: '#1e293b',
-    paddleTop: '#334155',
-    paddleCap: '#1d4ed8',
-    paddleCore: '#38bdf8',
+    swatch: '#8fa38e',
+    previewDots: ['#8fa38e', '#748da6', '#c78d6b'],
+    pageBg: 'linear-gradient(155deg, #f2ede5 0%, #e7e0d4 55%, #dfd7c8 100%)',
+    boardBase: '#f6f2ea',
+    boardVignette: 'rgba(130, 118, 102, 0.13)',
+    boardGrid: 'rgba(92, 82, 70, 0.058)',
+    boardShadow: 'rgba(64, 54, 44, 0.14)',
+    textPrimary: '#2c2623',
+    textMuted: '#736a62',
+    surfaceGlass: 'rgba(252, 249, 243, 0.90)',
+    surfaceBorder: 'rgba(110, 98, 84, 0.16)',
+    accent: '#748da6',
+    accentSoft: 'rgba(116, 141, 166, 0.18)',
+    paddleBody: '#38332f',
+    paddleTop: '#544d47',
+    paddleCap: '#8fa38e',
+    paddleCore: '#d9c6a5',
     ballCore: '#ffffff',
-    ballRim: '#1d4ed8',
-    ballPower: '#d97706',
+    ballRim: '#748da6',
+    ballPower: '#c79b5e',
     brickTints: [
-      { fill: '#0d9488', light: '#5eead4', dark: '#115e59', ink: '#ffffff' }, // Celadon Jade Glaze
-      { fill: '#1d4ed8', light: '#60a5fa', dark: '#1e3a8a', ink: '#ffffff' }, // Blue-and-White Cobalt
-      { fill: '#d97706', light: '#fbbf24', dark: '#92400e', ink: '#ffffff' }, // Imperial Kiln Ochre
-      { fill: '#dc2626', light: '#f87171', dark: '#991b1b', ink: '#ffffff' }, // Cinnabar Seal Red
-      { fill: '#7e22ce', light: '#c084fc', dark: '#581c87', ink: '#ffffff' }, // Fired Plum Glaze
-      { fill: '#312e81', light: '#818cf8', dark: '#1e1b4b', ink: '#ffffff' }, // Indigo Cloisonné
-      { fill: '#44403c', light: '#78716c', dark: '#1c1917', ink: '#fafaf9' }, // Fired Stoneware
+      { fill: '#8fa38e', light: '#b1c3b0', dark: '#687c67', ink: '#fdfbf7' }, // Dry Sage Leaf
+      { fill: '#748da6', light: '#99b0c7', dark: '#526a82', ink: '#fdfbf7' }, // Chalky Denim
+      { fill: '#c78d6b', light: '#e0ae8f', dark: '#9c6648', ink: '#fdfbf7' }, // Sunbaked Clay
+      { fill: '#b87c82', light: '#d49fa4', dark: '#8f575d', ink: '#fdfbf7' }, // Dusty Rose
+      { fill: '#8b7f9e', light: '#aea4bf', dark: '#675b7a', ink: '#fdfbf7' }, // Muted Wisteria
+      { fill: '#a86454', light: '#c78677', dark: '#7d4437', ink: '#fdfbf7' }, // Warm Terracotta
+      { fill: '#6e655f', light: '#918881', dark: '#4d4641', ink: '#faf7f2' }, // Stoneware Cocoa
     ],
     special: {
-      prism: { fill: '#0891b2', light: '#22d3ee', dark: '#155e75', ink: '#ffffff' },
-      bomb:  { fill: '#b91c1c', light: '#f87171', dark: '#7f1d1d', ink: '#ffffff' },
-      beam:  { fill: '#d97706', light: '#fde047', dark: '#92400e', ink: '#1c1917' },
-      steel: { fill: '#57534e', light: '#a8a29e', dark: '#292524', ink: '#ffffff' },
-      boss:  { fill: '#9f1239', light: '#fb7185', dark: '#6b0f2a', ink: '#ffffff' },
+      prism: { fill: '#638d91', light: '#8cb3b8', dark: '#456a6e', ink: '#fdfbf7' },
+      bomb:  { fill: '#a8524b', light: '#c97871', dark: '#7d3732', ink: '#fdfbf7' },
+      beam:  { fill: '#c7a465', light: '#e0c289', dark: '#997940', ink: '#2c2623' },
+      steel: { fill: '#7a756f', light: '#9e9993', dark: '#57524d', ink: '#faf7f2' },
+      boss:  { fill: '#82424d', light: '#ab6a75', dark: '#5c2a33', ink: '#fdfbf7' },
     },
   },
 
-  // ================= CHAPTER 3: CRIMSON ECLIPSE (Art-Deco Sunset, Molten Tangerine, Coral & Velvet Plum) =================
+  // ================= CHAPTER 3: DRIED ROSE & TERRACOTTA (Warm Dusk Espresso Morandi) =================
   {
     id: 'solar_flare',
-    name: '绯红日蚀',
-    en: 'Crimson Eclipse',
+    name: '枯玫瑰陶土',
+    en: 'Dried Rose',
     isDark: true,
-    swatch: '#ea580c',
-    previewDots: ['#f59e0b', '#ea580c', '#d946ef'],
-    pageBg: 'linear-gradient(155deg, #160916 0%, #261024 55%, #130714 100%)',
-    boardBase: '#1b0c1c',
-    boardVignette: 'rgba(10, 3, 12, 0.62)',
-    boardGrid: 'rgba(251, 146, 60, 0.068)',
-    boardShadow: 'rgba(0, 0, 0, 0.62)',
-    textPrimary: '#fff7ed',
-    textMuted: '#e2a3c7',
-    surfaceGlass: 'rgba(38, 16, 38, 0.88)',
-    surfaceBorder: 'rgba(251, 146, 60, 0.25)',
-    accent: '#f97316',
-    accentSoft: 'rgba(249, 115, 22, 0.22)',
-    paddleBody: '#3b0764',
-    paddleTop: '#581c87',
-    paddleCap: '#f97316',
-    paddleCore: '#fde047',
+    swatch: '#b56d76',
+    previewDots: ['#c2a072', '#c48262', '#b56d76'],
+    pageBg: 'linear-gradient(155deg, #1a1316 0%, #261c20 55%, #171114 100%)',
+    boardBase: '#1f171b',
+    boardVignette: 'rgba(12, 7, 10, 0.56)',
+    boardGrid: 'rgba(214, 178, 172, 0.058)',
+    boardShadow: 'rgba(0, 0, 0, 0.56)',
+    textPrimary: '#f7f1ec',
+    textMuted: '#baa5a8',
+    surfaceGlass: 'rgba(40, 30, 34, 0.90)',
+    surfaceBorder: 'rgba(214, 178, 172, 0.20)',
+    accent: '#c48262',
+    accentSoft: 'rgba(196, 130, 98, 0.22)',
+    paddleBody: '#33252a',
+    paddleTop: '#4d3940',
+    paddleCap: '#c48262',
+    paddleCore: '#dec097',
     ballCore: '#ffffff',
-    ballRim: '#fb923c',
-    ballPower: '#fde047',
+    ballRim: '#d49a80',
+    ballPower: '#dec097',
     brickTints: [
-      { fill: '#f59e0b', light: '#fde68a', dark: '#b45309', ink: '#1c1917' }, // Sunlit Honey Amber
-      { fill: '#ea580c', light: '#fdba74', dark: '#9a3412', ink: '#ffffff' }, // Molten Tangerine
-      { fill: '#f43f5e', light: '#fda4af', dark: '#be123c', ink: '#ffffff' }, // Coral Sunset Ruby
-      { fill: '#d946ef', light: '#f5d0fe', dark: '#a21caf', ink: '#ffffff' }, // Twilight Orchid
-      { fill: '#9333ea', light: '#d8b4fe', dark: '#581c87', ink: '#ffffff' }, // Velvet Dusk Plum
-      { fill: '#be185d', light: '#f472b6', dark: '#831843', ink: '#ffffff' }, // Deep Garnet Wine
-      { fill: '#57534e', light: '#a8a29e', dark: '#292524', ink: '#fafaf9' }, // Smoked Bronze
+      { fill: '#c2a072', light: '#dec097', dark: '#94744b', ink: '#261e18' }, // Warm Sand Ochre
+      { fill: '#c48262', light: '#dea285', dark: '#965b3f', ink: '#fdfbf7' }, // Apricot Clay
+      { fill: '#b56d76', light: '#d1929a', dark: '#8a4a52', ink: '#fdfbf7' }, // Dried Rose
+      { fill: '#966e8a', light: '#b893ad', dark: '#6e4b64', ink: '#fdfbf7' }, // Smoked Orchid
+      { fill: '#7a5c78', light: '#9e809c', dark: '#573d55', ink: '#fdfbf7' }, // Vintage Fig
+      { fill: '#9e564c', light: '#bf7b71', dark: '#733931', ink: '#fdfbf7' }, // Roasted Sienna
+      { fill: '#5e5354', light: '#827577', dark: '#3d3536', ink: '#f7f1ee' }, // Smoked Umber
     ],
     special: {
-      prism: { fill: '#ec4899', light: '#f9a8d4', dark: '#9d174d', ink: '#ffffff' },
-      bomb:  { fill: '#dc2626', light: '#fca5a5', dark: '#991b1b', ink: '#ffffff' },
-      beam:  { fill: '#facc15', light: '#fef08a', dark: '#a16207', ink: '#1c1917' },
-      steel: { fill: '#6b5b6e', light: '#a795ab', dark: '#3b2e3e', ink: '#ffffff' },
-      boss:  { fill: '#e11d48', light: '#fda4af', dark: '#881337', ink: '#ffffff' },
+      prism: { fill: '#a66d85', light: '#c793a8', dark: '#7a4a5f', ink: '#fdfbf7' },
+      bomb:  { fill: '#a64b47', light: '#c7726e', dark: '#78312e', ink: '#fdfbf7' },
+      beam:  { fill: '#cca96e', light: '#e6c893', dark: '#9c7c46', ink: '#261e18' },
+      steel: { fill: '#6b6166', light: '#8f848a', dark: '#4a4246', ink: '#f7f1ee' },
+      boss:  { fill: '#8c3d4c', light: '#b56675', dark: '#612531', ink: '#fdfbf7' },
     },
   },
 
-  // ================= CHAPTER 4: IMPERIAL JADE (Malachite Sanctum, Emerald, Peacock Teal & Antique Gold) =================
+  // ================= CHAPTER 4: CELADON & MOSS (Kyoto Pottery & Misty Pine Morandi) =================
   {
     id: 'emerald_arcade',
-    name: '翠玉秘殿',
-    en: 'Imperial Jade',
+    name: '雾松青瓷',
+    en: 'Celadon Moss',
     isDark: true,
-    swatch: '#059669',
-    previewDots: ['#65a30d', '#059669', '#ca8a04'],
-    pageBg: 'linear-gradient(155deg, #061814 0%, #0b2922 55%, #051310 100%)',
-    boardBase: '#09201b',
-    boardVignette: 'rgba(2, 10, 8, 0.58)',
-    boardGrid: 'rgba(110, 231, 183, 0.068)',
-    boardShadow: 'rgba(0, 0, 0, 0.58)',
-    textPrimary: '#ecfdf5',
-    textMuted: '#6ee7b7',
-    surfaceGlass: 'rgba(12, 41, 34, 0.88)',
-    surfaceBorder: 'rgba(110, 231, 183, 0.22)',
-    accent: '#10b981',
-    accentSoft: 'rgba(16, 185, 129, 0.22)',
-    paddleBody: '#115e59',
-    paddleTop: '#0f766e',
-    paddleCap: '#eab308',
-    paddleCore: '#6ee7b7',
+    swatch: '#638f7e',
+    previewDots: ['#859e78', '#638f7e', '#b59f6b'],
+    pageBg: 'linear-gradient(155deg, #101916 0%, #182521 55%, #0e1613 100%)',
+    boardBase: '#14201c',
+    boardVignette: 'rgba(6, 12, 10, 0.54)',
+    boardGrid: 'rgba(176, 204, 192, 0.058)',
+    boardShadow: 'rgba(0, 0, 0, 0.54)',
+    textPrimary: '#f0f4f1',
+    textMuted: '#99b0a6',
+    surfaceGlass: 'rgba(24, 38, 34, 0.90)',
+    surfaceBorder: 'rgba(176, 204, 192, 0.20)',
+    accent: '#7aa694',
+    accentSoft: 'rgba(122, 166, 148, 0.22)',
+    paddleBody: '#21332d',
+    paddleTop: '#334d44',
+    paddleCap: '#b59f6b',
+    paddleCore: '#a3c9b8',
     ballCore: '#ffffff',
-    ballRim: '#34d399',
-    ballPower: '#fde047',
+    ballRim: '#8ab5a3',
+    ballPower: '#d4c08e',
     brickTints: [
-      { fill: '#65a30d', light: '#bef264', dark: '#3f6212', ink: '#ffffff' }, // Spring Peridot
-      { fill: '#059669', light: '#6ee7b7', dark: '#065f46', ink: '#ffffff' }, // Imperial Emerald Jade
-      { fill: '#0891b2', light: '#67e8f9', dark: '#155e75', ink: '#ffffff' }, // Peacock Malachite
-      { fill: '#ca8a04', light: '#fef08a', dark: '#854d0e', ink: '#1c1917' }, // Antique Temple Gold
-      { fill: '#d97706', light: '#fcd34d', dark: '#92400e', ink: '#ffffff' }, // Warm Amber Bronze
-      { fill: '#e11d48', light: '#fda4af', dark: '#881337', ink: '#ffffff' }, // Tourmaline Ruby
-      { fill: '#334155', light: '#64748b', dark: '#0f172a', ink: '#f8fafc' }, // Serpentine Slate
+      { fill: '#859e78', light: '#a7bf9b', dark: '#607854', ink: '#fdfbf7' }, // Soft Matcha
+      { fill: '#638f7e', light: '#88b3a2', dark: '#446b5c', ink: '#fdfbf7' }, // Longquan Celadon
+      { fill: '#5c878f', light: '#83acb3', dark: '#3e646b', ink: '#fdfbf7' }, // Eucalyptus Mist
+      { fill: '#b59f6b', light: '#d4c08e', dark: '#8a7647', ink: '#232118' }, // Antique Reed Gold
+      { fill: '#b08261', light: '#cfa384', dark: '#855c40', ink: '#fdfbf7' }, // Warm Camel Clay
+      { fill: '#9e6870', light: '#bf8d94', dark: '#75474e', ink: '#fdfbf7' }, // Muted Berry Clay
+      { fill: '#4f5d59', light: '#72827d', dark: '#34403d', ink: '#eef5f2' }, // Moss Slate
     ],
     special: {
-      prism: { fill: '#14b8a6', light: '#5eead4', dark: '#0f766e', ink: '#ffffff' },
-      bomb:  { fill: '#e11d48', light: '#fb7185', dark: '#9f1239', ink: '#ffffff' },
-      beam:  { fill: '#eab308', light: '#fef08a', dark: '#a16207', ink: '#1c1917' },
-      steel: { fill: '#475569', light: '#94a3b8', dark: '#1e293b', ink: '#ffffff' },
-      boss:  { fill: '#be123c', light: '#fda4af', dark: '#881337', ink: '#ffffff' },
+      prism: { fill: '#5e918e', light: '#86b8b5', dark: '#406b68', ink: '#fdfbf7' },
+      bomb:  { fill: '#a65550', light: '#c77c77', dark: '#7a3834', ink: '#fdfbf7' },
+      beam:  { fill: '#c4aa6a', light: '#dec78e', dark: '#947c44', ink: '#232118' },
+      steel: { fill: '#5d6966', light: '#828f8b', dark: '#3e4745', ink: '#eef5f2' },
+      boss:  { fill: '#85434f', light: '#ad6b77', dark: '#5c2a34', ink: '#fdfbf7' },
     },
   },
 
-  // ================= CHAPTER 5: CELESTIAL ONYX & 24K GOLD (Grand Finale Prestige Palette!) =================
+  // ================= CHAPTER 5: SMOKED OBSIDIAN & CHAMPAGNE (Haute Minimalist Morandi) =================
   {
     id: 'celestial_gold',
-    name: '终焉黑金',
-    en: 'Celestial Onyx',
+    name: '曜灰香槟',
+    en: 'Smoked Champagne',
     isDark: true,
-    swatch: '#eab308',
-    previewDots: ['#eab308', '#38bdf8', '#8b5cf6'],
-    pageBg: 'linear-gradient(155deg, #08080d 0%, #141122 52%, #09080e 100%)',
-    boardBase: '#0e0c18',
-    boardVignette: 'rgba(3, 2, 8, 0.68)',
-    boardGrid: 'rgba(251, 191, 36, 0.072)',
-    boardShadow: 'rgba(0, 0, 0, 0.66)',
-    textPrimary: '#fefce8',
-    textMuted: '#d6bc74',
-    surfaceGlass: 'rgba(22, 19, 36, 0.90)',
-    surfaceBorder: 'rgba(251, 191, 36, 0.28)',
-    accent: '#eab308',
-    accentSoft: 'rgba(234, 179, 8, 0.22)',
-    paddleBody: '#1e1b4b',
-    paddleTop: '#312e81',
-    paddleCap: '#fbbf24',
-    paddleCore: '#38bdf8',
+    swatch: '#c4aa74',
+    previewDots: ['#c4aa74', '#7493ab', '#83749e'],
+    pageBg: 'linear-gradient(155deg, #121117 0%, #1c1a24 55%, #111015 100%)',
+    boardBase: '#16151e',
+    boardVignette: 'rgba(6, 5, 10, 0.60)',
+    boardGrid: 'rgba(212, 194, 152, 0.060)',
+    boardShadow: 'rgba(0, 0, 0, 0.60)',
+    textPrimary: '#f7f3ea',
+    textMuted: '#b5ab98',
+    surfaceGlass: 'rgba(28, 26, 36, 0.90)',
+    surfaceBorder: 'rgba(212, 194, 152, 0.22)',
+    accent: '#c4aa74',
+    accentSoft: 'rgba(196, 170, 116, 0.22)',
+    paddleBody: '#282636',
+    paddleTop: '#3e3b52',
+    paddleCap: '#c4aa74',
+    paddleCore: '#a3bfd4',
     ballCore: '#ffffff',
-    ballRim: '#fbbf24',
-    ballPower: '#38bdf8',
+    ballRim: '#d4be8e',
+    ballPower: '#9bb7cc',
     brickTints: [
-      { fill: '#eab308', light: '#fef08a', dark: '#a16207', ink: '#1c1917' }, // Sovereign 24K Gold
-      { fill: '#0284c7', light: '#7dd3fc', dark: '#075985', ink: '#ffffff' }, // Astral Starlight Blue
-      { fill: '#f43f5e', light: '#fecdd3', dark: '#be123c', ink: '#ffffff' }, // Rose-Gold Ruby
-      { fill: '#7c3aed', light: '#ddd6fe', dark: '#4c1d95', ink: '#ffffff' }, // Cosmic Amethyst
-      { fill: '#ea580c', light: '#fed7aa', dark: '#9a3412', ink: '#ffffff' }, // Forged Solar Copper
-      { fill: '#be123c', light: '#fda4af', dark: '#7f1d1d', ink: '#ffffff' }, // Imperial Crown Crimson
-      { fill: '#27272a', light: '#71717a', dark: '#09090b', ink: '#fef08a' }, // Carved Black Onyx
+      { fill: '#c4aa74', light: '#e0ca99', dark: '#967e4d', ink: '#211d15' }, // Brushed Champagne
+      { fill: '#7493ab', light: '#9bb7cc', dark: '#506d85', ink: '#fdfbf7' }, // Glacier Mist
+      { fill: '#b37882', light: '#d19ca5', dark: '#87525b', ink: '#fdfbf7' }, // Antique Rose-Gold
+      { fill: '#83749e', light: '#a799c2', dark: '#5f5178', ink: '#fdfbf7' }, // Smoked Amethyst
+      { fill: '#b07858', light: '#cf9a7c', dark: '#855338', ink: '#fdfbf7' }, // Burnished Copper
+      { fill: '#94505d', light: '#b87682', dark: '#6b343e', ink: '#fdfbf7' }, // Imperial Claret
+      { fill: '#45434d', light: '#696675', dark: '#29272e', ink: '#f2e4bd' }, // Matte Obsidian
     ],
     special: {
-      prism: { fill: '#0ea5e9', light: '#7dd3fc', dark: '#0369a1', ink: '#ffffff' },
-      bomb:  { fill: '#e11d48', light: '#fda4af', dark: '#881337', ink: '#ffffff' },
-      beam:  { fill: '#facc15', light: '#fef9c3', dark: '#a16207', ink: '#1c1917' },
-      steel: { fill: '#3f3f46', light: '#a1a1aa', dark: '#18181b', ink: '#fef08a' },
-      boss:  { fill: '#9f1239', light: '#fde047', dark: '#6b0f2a', ink: '#fef08a' },
+      prism: { fill: '#658ea6', light: '#8eb5cc', dark: '#456a80', ink: '#fdfbf7' },
+      bomb:  { fill: '#9e4c54', light: '#c2747c', dark: '#733138', ink: '#fdfbf7' },
+      beam:  { fill: '#cfb274', light: '#e8cf99', dark: '#9e8349', ink: '#211d15' },
+      steel: { fill: '#5c5a66', light: '#83818f', dark: '#3c3a45', ink: '#f2e4bd' },
+      boss:  { fill: '#823c4c', light: '#ad6575', dark: '#592431', ink: '#f5e6c4' },
     },
   },
 ];
