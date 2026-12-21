@@ -1853,7 +1853,7 @@ export class LumaEngine {
     if (br.type === 'beam_v') return t.special.beam;
     if (br.type === 'steel')  return t.special.steel;
     if (br.type === 'boss')   return t.special.boss;
-    if (br.type === 'patrol') return t.brickTints[1];
+    if (br.type === 'patrol') return t.special.patrol || t.brickTints[1];
     const idx = Math.min(t.brickTints.length - 1, Math.max(0, Math.ceil(br.hp / Math.max(1, 1 + (this.stage - 1) * 0.25)) - 1));
     return t.brickTints[idx];
   }
@@ -2303,12 +2303,12 @@ export class LumaEngine {
     ctx.font = font;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const isLightInk = inkColor === '#ffffff' || inkColor === '#fff';
+    const isLightInk = !(typeof inkColor === 'string' && /^#[0-5]/.test(inkColor));
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.miterLimit = 2;
-    ctx.strokeStyle = isLightInk ? 'rgba(6, 10, 22, 0.72)' : 'rgba(255, 255, 255, 0.52)';
-    ctx.lineWidth = isLightInk ? 2.6 : 2.0;
+    ctx.strokeStyle = isLightInk ? 'rgba(6, 10, 22, 0.74)' : 'rgba(255, 255, 255, 0.40)';
+    ctx.lineWidth = isLightInk ? 2.5 : 1.6;
     ctx.strokeText(text, x, y);
     ctx.fillStyle = inkColor;
     ctx.fillText(text, x, y);
@@ -2461,10 +2461,17 @@ export class LumaEngine {
       ctx.strokeStyle = charging ? `rgba(255, 110, 110, ${pulse})` : `rgba(253, 224, 71, ${pulse})`;
       ctx.lineWidth = charging ? 2.8 : 1.9;
       ctx.strokeRect(ix + 1, iy + 1, iw - 2, ih - 2);
+    } else if (br.type === 'prism') {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(ix + 1.5, iy + 1.5, iw - 3, ih - 3);
     } else if (br.type === 'patrol') {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-      ctx.fillRect(ix + 2, cy - 1, 4.5, 2);
-      ctx.fillRect(ix + iw - 6.5, cy - 1, 4.5, 2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(ix + 1.2, iy + 1.2, iw - 2.4, ih - 2.4);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.fillRect(ix + 2, cy - 1.2, 4.5, 2.4);
+      ctx.fillRect(ix + iw - 6.5, cy - 1.2, 4.5, 2.4);
     }
 
     // 5. Sharp Ceramic/Stone Spider-Web Fractures + Chipped Corner
