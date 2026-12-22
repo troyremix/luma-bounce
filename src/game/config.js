@@ -682,8 +682,8 @@ export const PERK_CARDS = [
     tag: '穿刺流',
     tagEn: 'PIERCE',
     icon: '⟐',
-    desc: '进入下一幕及每击碎 10 块砖，获得 4 秒全体穿透状态',
-    descEn: 'Every 10 bricks shattered grants 4s of global Pierce mode',
+    desc: '进入下一幕及每击碎 16 块砖，获得 3 秒全体穿透（钢甲与首领可格挡）',
+    descEn: 'Stage start & every 16 bricks grant 3s Pierce (blocked by Steel/Boss)',
     apply: (run) => { run.pierceSurgeLevel += 1; },
   },
   {

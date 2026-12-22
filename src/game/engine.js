@@ -506,7 +506,7 @@ export class LumaEngine {
     this.paddle.zapTimer = 0;
     this.paddle.laserTimer = 0;
     this.paddle.slowTimer = 0;
-    this.paddle.pierceTimer = this.run.pierceSurgeLevel > 0 ? 4.0 : 0;
+    this.paddle.pierceTimer = this.run.pierceSurgeLevel > 0 ? 3.0 : 0;
     this.paddle.width = Math.min(200, 108 * this.run.paddleWidthMult);
     this.paddle.targetWidth = this.paddle.width;
     this.paddle.x = BOARD_W / 2;
@@ -561,6 +561,7 @@ export class LumaEngine {
       x, y, vx, vy, stuck, stuckOffset: 0,
       r: 8.2 * this.run.ballScale,
       powerTimer: 0, pierceLeft: 0, portalCd: 0, trail: [],
+      piercedBricks: new Set(),
     };
   }
 
@@ -832,7 +833,10 @@ export class LumaEngine {
     const pts = Math.round((br.type === 'boss' ? 400 : 35) * (1 + Math.min(4, this.run.combo * 0.05)) * feverMult);
     this.run.score += pts;
     this.run.bricksBroken += 1;
-    this.run.bricksSinceSurge += 1;
+    // Bricks shattered while already in Pierce mode do not recharge Pierce Surge (prevents infinite loop!)
+    if (this.paddle.pierceTimer <= 0) {
+      this.run.bricksSinceSurge += 1;
+    }
 
     const pearlGain = Math.max(1, Math.round((br.type === 'boss' ? 18 : 2) * this.run.pearlMult));
     this.run.pearlsEarned += pearlGain;
@@ -840,9 +844,10 @@ export class LumaEngine {
     this.save.recordStat('bricksBroken', 1, 'add');
     this.save.progressQuest('bricks', 1);
 
-    if (this.run.pierceSurgeLevel > 0 && this.run.bricksSinceSurge >= 10) {
+    if (this.run.pierceSurgeLevel > 0 && this.run.bricksSinceSurge >= 16) {
       this.run.bricksSinceSurge = 0;
-      this.paddle.pierceTimer = Math.max(this.paddle.pierceTimer, 4.0);
+      const surgeDur = Math.min(4.5, 2.5 + this.run.pierceSurgeLevel * 0.5);
+      this.paddle.pierceTimer = Math.max(this.paddle.pierceTimer, surgeDur);
       this._pushPickupBanner(tx(this.lang, 'floatSurge'), '', this.theme.ballPower, 'pierce');
     }
 
@@ -911,7 +916,7 @@ export class LumaEngine {
     } else if (id === 'wide') {
       this.paddle.wideTimer = 14;
     } else if (id === 'pierce') {
-      this.paddle.pierceTimer = 9;
+      this.paddle.pierceTimer = 5;
     } else if (id === 'laser') {
       this.paddle.laserTimer = 11;
     } else if (id === 'slow') {
@@ -1458,6 +1463,7 @@ export class LumaEngine {
               b.y = pt.by;
               b.portalCd = 0.38;
               b.trail = [];
+              b.piercedBricks?.clear();
               b.vx *= 1.08;
               b.vy *= 1.08;
               pt.flashA = 1.0;
@@ -1474,6 +1480,7 @@ export class LumaEngine {
               b.y = pt.ay;
               b.portalCd = 0.38;
               b.trail = [];
+              b.piercedBricks?.clear();
               b.vx *= 1.08;
               b.vy *= 1.08;
               pt.flashA = 1.0;
@@ -1520,15 +1527,31 @@ export class LumaEngine {
           }
         }
 
-        // Brick collisions
+        // Clear pierced bricks once the ball fully exits them so future rebounds can hit again
+        if (b.piercedBricks && b.piercedBricks.size > 0) {
+          for (const pbr of b.piercedBricks) {
+            if (pbr.hp <= 0) { b.piercedBricks.delete(pbr); continue; }
+            const cxp = Math.max(pbr.x, Math.min(b.x, pbr.x + pbr.w));
+            const cyp = Math.max(pbr.y, Math.min(b.y, pbr.y + pbr.h));
+            const ddx = b.x - cxp;
+            const ddy = b.y - cyp;
+            if (ddx * ddx + ddy * ddy > (b.r + 1.5) * (b.r + 1.5)) {
+              b.piercedBricks.delete(pbr);
+            }
+          }
+        }
+
+        // Brick collisions (1 damage settlement per pass-through; Steel & Boss Cores deflect Pierce!)
         for (const br of this.bricks) {
-          if (br.hp <= 0) continue;
+          if (br.hp <= 0 || b.piercedBricks?.has(br)) continue;
           const closestX = Math.max(br.x, Math.min(b.x, br.x + br.w));
           const closestY = Math.max(br.y, Math.min(b.y, br.y + br.h));
           const dx = b.x - closestX;
           const dy = b.y - closestY;
           if (dx * dx + dy * dy <= b.r * b.r) {
-            const isPierce = this.paddle.pierceTimer > 0 || b.pierceLeft > 0;
+            const isHeavyArmor = br.type === 'steel' || br.type === 'boss';
+            const hasGlobalPierce = this.paddle.pierceTimer > 0;
+            const hasBallPierce = b.pierceLeft > 0;
             const prevHp = br.hp;
 
             const isComboCrit = this.run.comboCritLevel > 0 && this.run.combo >= 8;
@@ -1538,15 +1561,22 @@ export class LumaEngine {
             if (isComboCrit) dmg *= 1.85 + (this.run.comboCritLevel - 1) * 0.45;
             dmg = Math.max(1, Math.round(dmg));
 
-            if (isPierce && (this.paddle.pierceTimer > 0 || dmg >= prevHp)) {
-              if (b.pierceLeft > 0 && this.paddle.pierceTimer <= 0) b.pierceLeft -= 1;
+            const willPierce = !isHeavyArmor && (hasGlobalPierce || (hasBallPierce && dmg >= prevHp));
+
+            if (willPierce) {
+              b.piercedBricks?.add(br);
+              if (hasBallPierce && !hasGlobalPierce) b.pierceLeft -= 1;
             } else {
               const overlapX = (br.w / 2 + b.r) - Math.abs(b.x - (br.x + br.w / 2));
               const overlapY = (br.h / 2 + b.r) - Math.abs(b.y - (br.y + br.h / 2));
               if (overlapX < overlapY) {
-                b.vx = b.x < br.x + br.w / 2 ? -Math.abs(b.vx) : Math.abs(b.vx);
+                const dirX = b.x < br.x + br.w / 2 ? -1 : 1;
+                b.vx = dirX * Math.abs(b.vx);
+                b.x += dirX * (overlapX + 0.5);
               } else {
-                b.vy = b.y < br.y + br.h / 2 ? -Math.abs(b.vy) : Math.abs(b.vy);
+                const dirY = b.y < br.y + br.h / 2 ? -1 : 1;
+                b.vy = dirY * Math.abs(b.vy);
+                b.y += dirY * (overlapY + 0.5);
               }
               const spd = Math.hypot(b.vx, b.vy);
               if (Math.abs(b.vy) < spd * 0.24) {
